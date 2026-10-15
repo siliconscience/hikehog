@@ -4,15 +4,18 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-**PackHog** is a zero-build-step static web app for visual packing lists. There is no framework, no package manager, no compilation — just open `index.html` in a browser to run it.
+The **hikehog.org** site: zero-build-step static pages served by GitHub Pages. There is no framework, no package manager, no compilation.
 
-Two pages:
-- `index.html` — the main visual packing list app
+Pages:
+- `index.html` — the front page: a sidebar of Hikehog apps (cartoon SVG icons inline) beside a photo in `img/`. Apps on other hosts are linked by URL (blog.hikehog.org; Isochron at trailheads.hikehog.org); an empty `data-href` shows "soon".
+- `pack.html` — the visual packing list app (**PackHog**; was `index.html` when the site was pack.hikehog.org)
+- `wx.html` (+ `wx.js`, `wx.css`) — mountain weather, see `SPEC.md`
+- `netc-mobile.html` (+ `search.js`) — Peak Insight, recent trail reports
 - `calendar.html` — a trip calendar with color-coded day planning
 
 ## Development
 
-Open `index.html` directly in a browser. The app fetches `dist/packhog.csv` via PapaParse (loaded from CDN), so it must be served over HTTP for the CSV fetch to work:
+The packing list fetches `dist/packhog.csv` via PapaParse (loaded from CDN), so the site must be served over HTTP for the CSV fetch to work:
 
 ```sh
 python -m http.server 8080
@@ -23,7 +26,7 @@ There is no lint, build, or test command.
 
 ## Architecture
 
-### `index.html`
+### `pack.html`
 All logic lives inline in a single `<script>` tag. Key concepts:
 
 - **Data source**: `dist/packhog.csv` (columns: `Category`, `Item`, `Image`). Loaded at startup via PapaParse. Image paths in the CSV are relative to `dist/` (e.g., `png/002-sunglasses.png` or `mypng/first aid.png`).
@@ -47,7 +50,7 @@ Blank lines between category groups are ignored (PapaParse `skipEmptyLines: true
 - `dist/mypng/` — custom photos (filenames can contain spaces)
 
 ### Adding a new category
-1. Add a `<td>` cell to the category table in `index.html` with a checkbox and tab button
+1. Add a `<td>` cell to the category table in `pack.html` with a checkbox and tab button
 2. Add items to `dist/packhog.csv` using the same category name (case-insensitive match)
 3. Add any new images to `dist/png/` or `dist/mypng/`
 

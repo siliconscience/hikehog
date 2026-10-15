@@ -1,264 +1,263 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hikehog Visual Packing List</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
-    <link rel="stylesheet" href="index-styles.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hikehog · Mountain apps</title>
+<link rel="icon" href="favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #4a2c1a;        /* the hikehog's outline brown */
+    --paper: #f5efe2;
+    --card: #fffaf0;
+    --muted: #7a6150;
+    --accent: #2f5288;     /* the hikehog's backpack navy */
+    --sidebar: 300px;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: Lato, system-ui, sans-serif;
+    color: var(--ink);
+    background: #2b2a33;
+    display: grid;
+    grid-template-columns: var(--sidebar) 1fr;
+    min-height: 100vh;
+  }
 
+  /* Sidebar: brand, then the apps. */
+  aside {
+    background-color: var(--paper);
+    /* faint topo contour lines */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='none' stroke='%23ddd0b6' stroke-width='1.2'%3E%3Cpath d='M-20 60 C40 20 80 90 140 50 S220 30 260 60'/%3E%3Cpath d='M-20 100 C40 60 90 130 150 90 S220 70 260 100'/%3E%3Cpath d='M-20 150 C30 110 100 180 160 140 S230 120 260 150'/%3E%3Cpath d='M-20 200 C40 160 100 230 170 190 S230 170 260 200'/%3E%3C/g%3E%3C/svg%3E");
+    border-right: 4px solid var(--ink);
+    padding: 1.5rem 1.1rem;
+    display: flex; flex-direction: column; gap: 1.25rem;
+    overflow-y: auto;
+  }
+  .brand { display: flex; align-items: center; gap: 0.6rem; }
+  .brand img {
+    width: 60px; height: 60px; border-radius: 50%; object-fit: cover;
+    background: var(--card); border: 3px solid var(--ink);
+  }
+  h1 {
+    font-family: Fredoka, Lato, sans-serif; font-weight: 600;
+    font-size: 2rem; margin: 0; line-height: 1;
+  }
+  .tagline { margin: 0.2rem 0 0; color: var(--muted); font-size: 0.9rem; }
+
+  nav { display: flex; flex-direction: column; gap: 0.6rem; }
+  .app {
+    display: grid; grid-template-columns: 76px 1fr; align-items: center; gap: 0.8rem;
+    padding: 0.5rem 0.6rem; border-radius: 16px;
+    text-decoration: none; color: var(--ink);
+    border: 3px solid transparent;
+    transition: background 0.15s, transform 0.15s, border-color 0.15s;
+  }
+  .app[href]:hover { background: var(--card); border-color: var(--ink); transform: translateX(4px); }
+  .app:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .badge {
+    width: 76px; height: 76px; border-radius: 50%;
+    background: var(--card); border: 3px solid var(--ink);
+    box-shadow: 0 3px 8px rgba(74, 44, 26, 0.25);
+    display: grid; place-items: center;
+  }
+  .badge svg { width: 60px; height: 60px; }
+  .name {
+    display: block; font-family: Fredoka, Lato, sans-serif; font-weight: 600; font-size: 1.15rem;
+  }
+  .about { display: block; font-size: 0.85rem; color: var(--muted); line-height: 1.3; }
+  .soon { cursor: default; }
+  .soon .badge { filter: saturate(0.5); opacity: 0.85; }
+  .soon .name::after {
+    content: "soon"; font-family: Lato, sans-serif; font-size: 0.68rem; font-weight: 700;
+    background: var(--accent); color: #fff; border-radius: 999px;
+    padding: 0.1rem 0.45rem; margin-left: 0.4rem; vertical-align: 2px;
+  }
+
+  /* The picture: just to please the eye. */
+  main { position: relative; overflow: hidden; }
+  main img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; object-position: 40% 45%;
+  }
+  main figcaption {
+    position: absolute; right: 16px; bottom: 12px; left: 16px; text-align: right;
+    color: #fff; font-size: 0.85rem; text-shadow: 0 1px 3px rgba(0,0,0,0.75);
+  }
+
+  /* Narrow screens: apps as a compact grid on top, the picture below. */
+  @media (max-width: 760px) {
+    html, body { height: auto; }
+    body { display: block; }
+    aside { border-right: none; border-bottom: 4px solid var(--ink); overflow: visible; }
+    nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+    .app {
+      grid-template-columns: 1fr; justify-items: center; text-align: center;
+      gap: 0.35rem; padding: 0.6rem 0.3rem;
+    }
+    .app[href]:hover { transform: translateY(-3px); }
+    main { height: 56vw; min-height: 220px; }
+  }
+</style>
 </head>
 <body>
-
-    <div class="header-row">
-        <img src="dist/png/hikehog.png" alt="Hikehog" style="height: 42px; width: 42px; object-fit: contain;">
-        <h1>Hikehog List</h1>
-        <div id="summary-stats">0 Items Remaining</div>
-    <nav class="quick-links">
-      <a href="wx.html">🌤 Weather</a>
-      <a href="netc-mobile.html">🥾 Trail</a>
-      <a href="calendar.html">📅 Schedule</a>
-    </nav>
+<aside>
+  <div>
+    <div class="brand">
+      <img src="img/hikehog-badge.png" alt="">
+      <h1>Hikehog</h1>
     </div>
+    <p class="tagline">Mountain apps for planning the next hike</p>
+  </div>
 
-    <div class="config-panel">
-      <table class="category-table">
-	<thead>
-          <tr>
-            <th>Basics</th>
-            <th>Activities</th>
-            <th><label style="cursor:pointer"><input type="checkbox" id="overnight-check" onchange="toggleOvernight(this.checked)"> 🌙 Overnight</label></th>
-            <th>Special</th>
-          </tr>
-	</thead>
-	<tbody id="category-grid"></tbody>
-      </table>
+  <nav aria-label="Apps">
+    <!-- Set each data-href when the app has a home; empty shows "soon". -->
+    <a class="app" data-href="https://trailheads.hikehog.org">
+      <span class="badge">
+        <svg viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke="#4a2c1a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+          <!-- folded trail map -->
+          <path d="M14 30 L44 20 L76 30 L106 20 L106 92 L76 102 L44 92 L14 102 Z" fill="#f3e3c3"/>
+          <path d="M44 20 V92 M76 30 V102" stroke-width="2.5" opacity="0.6"/>
+          <!-- drive-time routes, green to red -->
+          <path d="M30 84 C40 74 46 72 56 66" stroke="#1a9850" stroke-width="5"/>
+          <path d="M56 66 C66 60 70 52 78 48" stroke="#f2c12e" stroke-width="5"/>
+          <path d="M78 48 C84 44 88 40 92 36" stroke="#d73027" stroke-width="5"/>
+          <path d="M30 84 C26 74 30 62 24 54" stroke="#8cc63f" stroke-width="5"/>
+          <!-- home pin -->
+          <path d="M30 88 C24 80 22 76 22 72 A8 8 0 0 1 38 72 C38 76 36 80 30 88 Z" fill="#2f5288"/>
+          <circle cx="30" cy="72" r="3" fill="#fffaf0" stroke-width="2"/>
+          <!-- mountain with flag -->
+          <path d="M80 44 L92 24 L104 44 Z" fill="#8a7a6a"/>
+          <path d="M88 31 L92 24 L96 31 L92 29 Z" fill="#fff" stroke-width="2"/>
+          <path d="M92 24 V12" stroke-width="2.5"/>
+          <path d="M92 12 L101 15 L92 18" fill="#d73027" stroke-width="2"/>
+        </svg>
+      </span>
+      <span><span class="name">Isochron</span><span class="about">Drive times to trailheads</span></span>
+    </a>
 
+    <a class="app" data-href="wx.html">
+      <span class="badge">
+        <svg viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke="#4a2c1a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+          <!-- snowy peak -->
+          <path d="M8 104 L46 42 L64 66 L78 50 L112 104 Z" fill="#7d93b0"/>
+          <path d="M36 58 L46 42 L56 56 L50 54 L44 60 Z" fill="#fff" stroke-width="2.5"/>
+          <path d="M72 58 L78 50 L86 62 L80 60 Z" fill="#fff" stroke-width="2.5"/>
+          <!-- sun -->
+          <circle cx="80" cy="30" r="13" fill="#f6c444"/>
+          <path d="M80 8 V12 M100 30 H104 M95 15 L98 12 M95 45 L98 48 M62 15 L65 18" stroke-width="3"/>
+          <!-- cloud in front of the sun -->
+          <path d="M44 46 C34 46 32 34 42 32 C42 22 56 20 60 28 C64 22 76 24 74 34 C84 34 84 46 74 46 Z" fill="#fff"/>
+          <!-- wind -->
+          <path d="M16 30 H34 C40 30 40 22 34 22 M10 40 H28" stroke-width="3"/>
+        </svg>
+      </span>
+      <span><span class="name">Weather</span><span class="about">Summit forecasts</span></span>
+    </a>
 
+    <a class="app" data-href="https://blog.hikehog.org">
+      <span class="badge">
+        <svg viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke="#4a2c1a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+          <!-- open journal -->
+          <path d="M60 32 C48 24 28 24 14 30 V94 C28 88 48 88 60 96 Z" fill="#fffaf0"/>
+          <path d="M60 32 C72 24 92 24 106 30 V94 C92 88 72 88 60 96 Z" fill="#fffaf0"/>
+          <path d="M60 32 V96"/>
+          <!-- mountain sketch on the left page -->
+          <path d="M22 66 L34 48 L42 58 L48 50 L56 66 Z" fill="#cfe3c8" stroke-width="2.5"/>
+          <circle cx="47" cy="40" r="4" fill="#f6c444" stroke-width="2"/>
+          <path d="M22 76 H54 M22 84 H46" stroke-width="2.5" opacity="0.6"/>
+          <!-- writing on the right page -->
+          <path d="M68 44 H98 M68 54 H98 M68 64 H94 M68 74 H86" stroke-width="2.5" opacity="0.6"/>
+          <!-- pencil -->
+          <path d="M82 104 L108 78 L114 84 L88 110 Z" fill="#f6c444"/>
+          <path d="M82 104 L78 114 L88 110" fill="#f3e3c3"/>
+          <path d="M108 78 L112 74 L118 80 L114 84" fill="#e8899a"/>
+        </svg>
+      </span>
+      <span><span class="name">Blog</span><span class="about">Trip reports and photos</span></span>
+    </a>
 
+    <a class="app" data-href="netc-mobile.html">
+      <span class="badge">
+        <svg viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke="#4a2c1a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+          <!-- trail sign -->
+          <path d="M40 30 V108" stroke-width="6"/>
+          <path d="M40 30 V108" stroke-width="3" stroke="#b07a4a"/>
+          <path d="M18 24 H72 L82 34 L72 44 H18 Z" fill="#c98a50"/>
+          <path d="M28 34 H64" stroke-width="3"/>
+          <path d="M24 54 H62 V70 H24 L16 62 Z" fill="#c98a50"/>
+          <path d="M30 62 H54" stroke-width="3"/>
+          <!-- muddy boot -->
+          <path d="M66 74 V92 H58 C54 92 52 96 52 100 V104 H104 V96 C104 90 98 88 92 86 L84 82 V74 Z" fill="#8a5a3a"/>
+          <path d="M52 104 H104" stroke-width="5"/>
+          <path d="M70 80 H80 M70 86 H82" stroke-width="2.5"/>
+          <path d="M50 110 C56 106 60 112 66 108 C72 112 78 106 84 110" stroke="#6b4a2a" stroke-width="3"/>
+          <!-- snowflake -->
+          <path d="M96 30 V58 M84 37 L108 51 M84 51 L108 37" stroke="#5a8cc0" stroke-width="3"/>
+        </svg>
+      </span>
+      <span><span class="name">Trail conditions</span><span class="about">Mud, snow and ice reports</span></span>
+    </a>
 
+    <a class="app" data-href="pack.html">
+      <span class="badge">
+        <svg viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke="#4a2c1a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+          <!-- navy backpack, like the hikehog's -->
+          <path d="M30 22 C30 12 50 12 50 22" stroke-width="4"/>
+          <path d="M18 42 C18 28 26 22 40 22 C54 22 62 28 62 42 V96 C62 102 58 106 52 106 H28 C22 106 18 102 18 96 Z" fill="#2f5288"/>
+          <path d="M18 46 C26 52 54 52 62 46"/>
+          <path d="M26 70 H54 V92 C54 96 52 98 48 98 H32 C28 98 26 96 26 92 Z" fill="#3d68a8"/>
+          <path d="M34 46 V58 M46 46 V58" stroke-width="3"/>
+          <circle cx="40" cy="80" r="2.5" fill="#4a2c1a" stroke="none"/>
+          <!-- checklist on a clipboard -->
+          <g transform="rotate(6 85 69)">
+            <path d="M64 30 H106 V108 H64 Z" fill="#fffaf0"/>
+            <path d="M76 26 H94 V36 H76 Z" fill="#c98a50"/>
+            <g stroke-width="3">
+              <path d="M70 50 L74 54 L80 46" stroke="#1a9850"/>
+              <path d="M84 50 H100" opacity="0.6"/>
+              <path d="M70 66 L74 70 L80 62" stroke="#1a9850"/>
+              <path d="M84 66 H100" opacity="0.6"/>
+              <path d="M70 80 H78 V88 H70 Z" stroke-width="2.5"/>
+              <path d="M84 84 H98" opacity="0.6"/>
+              <path d="M70 96 H78 V104 H70 Z" stroke-width="2.5"/>
+              <path d="M84 100 H96" opacity="0.6"/>
+            </g>
+          </g>
+        </svg>
+      </span>
+      <span><span class="name">Packing list</span><span class="about">Gear checklists by trip</span></span>
+    </a>
+  </nav>
+</aside>
 
-        <div class="controls">
-            <button class="btn check-all" onclick="toggleAll(true)">Pack All on Page</button>
-            <button class="btn reset-btn" onclick="clearProgress()">Reset All</button>
-        </div>
-    </div>
+<main>
+  <figure style="margin: 0">
+    <img src="img/cannon-cliff-2400.jpg"
+         srcset="img/cannon-cliff-1200.jpg 1200w, img/cannon-cliff-2400.jpg 2400w"
+         sizes="(max-width: 760px) 100vw, calc(100vw - 300px)"
+         alt="Cannon Cliff above autumn foliage in Franconia Notch">
+    <figcaption>Cannon Cliff, Franconia Notch · October 2018</figcaption>
+  </figure>
+</main>
 
-    <div id="content-area"></div>
-    <button id="undo-btn" onclick="undoLast()">↺ Undo Last</button>
-
-    <script>
-        // Category table definition: each column is an array of { value, label, overnight?, checked? }
-        const CATEGORY_COLUMNS = [
-            [
-                { value: 'always',     label: 'Always',       checked: true },
-                { value: 'Base',       label: '👕 Base' },
-                { value: 'Cold Sport', label: '❄️ Cold' },
-                { value: 'Hot Sport',  label: '☀️ Hot' },
-		{ value: 'Safety', label: 'Safety' , checked: true},
-            ],
-            [
-                { value: 'Hiking',        label: '🥾 Hiking' },
-                { value: 'Rock Climbing', label: '🧗 Rock' },
-                { value: 'Skiing',        label: '⛷️ Skiing' },
-                { value: 'Ice Climbing',  label: '⛏️ Ice' },
-            ],
-            [
-                { value: 'Evening',     label: '🌆 Evening',     overnight: true },
-                { value: 'Bed',         label: '🛌 Bed',         overnight: true },
-                { value: 'Bath',        label: '🧼 Bath',        overnight: true },
-                { value: 'Electronics', label: '🔋 Electronics', overnight: true },
-                { value: 'Food',        label: '🍎 Food',        overnight: true },
-            ],
-            [
-                { value: 'Foreign',  label: '🌍 Foreign' },
-                { value: 'Camping',  label: '⛺ Camping' },
-            ],
-        ];
-
-        function buildCategoryTable() {
-            const tbody = document.getElementById('category-grid');
-            const numRows = Math.max(...CATEGORY_COLUMNS.map(col => col.length));
-            let firstActive = true;
-            let html = '';
-            for (let r = 0; r < numRows; r++) {
-                html += '<tr>';
-                for (const col of CATEGORY_COLUMNS) {
-                    const cat = col[r];
-                    if (!cat) { html += '<td></td>'; continue; }
-                    const isActive = cat.checked && firstActive;
-                    if (isActive) firstActive = false;
-                    const checkedAttr = cat.checked ? ' checked' : '';
-                    const overnightClass = cat.overnight ? ' overnight-btn' : '';
-                    const activeClass = isActive ? ' active' : '';
-                    html += `<td><div class="cell-content">` +
-                        `<input type="checkbox"${checkedAttr} value="${cat.value}" onchange="handleCategoryCheck(this)">` +
-                        `<button class="tab-btn${overnightClass}${activeClass}" onclick="showPage('${cat.value}', this)">${cat.label}</button>` +
-                        `</div></td>`;
-                }
-                html += '</tr>';
-            }
-            tbody.innerHTML = html;
-        }
-
-        buildCategoryTable();
-
-        let gearData = [];
-        const STORAGE_KEY = 'packhog_packed_list';
-        let lastPacked = null;
-
-        Papa.parse("dist/packhog.csv?v=" + Date.now(), {
-            download: true, header: false, skipEmptyLines: true,
-            complete: function(results) {
-                const rows = results.data;
-                if (!rows || rows.length < 2) return;
-                gearData = rows.slice(1).map(row => ({
-                    category: row[0] ? row[0].trim() : "Misc",
-                    name: row[1] ? row[1].trim() : "Unknown Item",
-                    image: row[2] ? row[2].trim() : ""
-                })).filter(item => item.category !== "");
-                initApp();
-            }
-        });
-
-        function getPacked() { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
-        
-        function initApp() {
-            const contentArea = document.getElementById('content-area');
-            contentArea.innerHTML = '';
-            const packedList = getPacked();
-            const uniqueCategories = [...new Set(gearData.map(item => item.category))];
-
-            uniqueCategories.forEach(cat => {
-                const safeId = "page-" + cat.replace(/[^a-z0-9]/gi, '-').toLowerCase();
-                const page = document.createElement('div');
-                page.id = safeId;
-                const activeBtn = document.querySelector('.tab-btn.active');
-                const activeCat = activeBtn ? activeBtn.innerText.replace(/[^\w\s]/g, '').trim() : uniqueCategories[0];
-                page.className = `packing-page ${cat.toLowerCase() === activeCat.toLowerCase() ? 'active' : ''}`;
-                
-                gearData.filter(i => i.category === cat).forEach(item => {
-                    const isPacked = packedList.includes(item.name);
-                    const imgPath = item.image ? `dist/${item.image}` : null;
-                    const imgHTML = imgPath ? `<img src="${imgPath}" onerror="this.parentElement.innerHTML='Image Missing'">` : `No Photo`;
-                    page.innerHTML += `<div class="item-card ${isPacked ? 'hidden' : ''}">
-                        <div class="img-container">${imgHTML}</div>
-                        <label><input type="checkbox" class="gear-checkbox" ${isPacked ? 'checked' : ''} onchange="handleCheck(this, '${item.name.replace(/'/g, "\\'")}')"> ${item.name}</label>
-                    </div>`;
-                });
-                contentArea.appendChild(page);
-            });
-            toggleOvernight(document.getElementById('overnight-check').checked);
-            updateSummary();
-        }
-      function toggleOvernight(checked) {
-	  const overnightCells = document.querySelectorAll('td:nth-child(3) .cell-content');
-	  overnightCells.forEach(cell => {
-              const checkbox = cell.querySelector('input[type="checkbox"]');
-              const btn = cell.querySelector('.tab-btn');
-              
-              // Match checkbox state to master toggle
-              if (checkbox) checkbox.checked = checked;
-              
-              // Dim UI if inactive
-              cell.style.opacity = checked ? "1" : "0.3";
-              cell.style.pointerEvents = checked ? "auto" : "none";
-	  });
-	  updateSummary();
-      }
-
-      function handleCategoryCheck(cb) {
-	  if (!cb.checked) {
-	      const btn = cb.parentElement.querySelector('.tab-btn');
-	      if (btn && btn.classList.contains('active')) {
-		  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-		  document.querySelectorAll('.packing-page').forEach(p => p.classList.remove('active'));
-	      }
-	  }
-	  updateSummary();
-      }
-
-      function showPage(catName, btn) {
-	  // Check the box in the same cell
-	  const checkbox = btn.parentElement.querySelector('input[type="checkbox"]');
-	  if (checkbox) checkbox.checked = true;
-
-	  const cleanCatName = catName.replace(/[^\w\s]/g, '').trim();
-	  const safeId = "page-" + cleanCatName.replace(/[^a-z0-9]/gi, '-').toLowerCase();
-	  
-	  // UI selection
-	  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-	  btn.classList.add('active');
-
-	  document.querySelectorAll('.packing-page').forEach(p => p.classList.remove('active'));
-	  const targetPage = document.getElementById(safeId);
-	  if(targetPage) targetPage.classList.add('active');
-
-	  updateSummary();
-      }
-
-      function updateSummary() {
-	  const packedList = getPacked();
-	  
-	  // Get values of all checked boxes (excluding master Overnight toggle)
-	  const selectedValues = Array.from(document.querySelectorAll('#category-grid input[type="checkbox"]:checked'))
-                .map(cb => cb.value.toLowerCase());
-
-	  const visibleItems = gearData.filter(item => {
-              const lowCat = item.category.toLowerCase();
-              return selectedValues.some(sel => lowCat.includes(sel));
-	  });
-
-	  const total = visibleItems.length;
-	  const packed = visibleItems.filter(item => packedList.includes(item.name)).length;
-	  const remaining = total - packed;
-
-	  const statsEl = document.getElementById('summary-stats');
-	  statsEl.innerText = `${remaining} Items Remaining (${packed}/${total})`;
-      }
-
-
-        function handleCheck(cb, name) {
-            let packed = getPacked();
-            if (cb.checked) { 
-                if (!packed.includes(name)) packed.push(name);
-                lastPacked = name;
-                document.getElementById('undo-btn').style.display = 'block';
-                cb.closest('.item-card').classList.add('hidden');
-            } else { 
-                packed = packed.filter(n => n !== name); 
-            }
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(packed));
-            updateSummary();
-        }
-
-
-        function toggleAll(check) {
-            const activePage = document.querySelector('.packing-page.active');
-            if (!activePage) return;
-            activePage.querySelectorAll('.gear-checkbox').forEach(cb => {
-                if (!cb.checked) {
-                    cb.checked = check;
-                    handleCheck(cb, cb.parentElement.innerText.trim());
-                }
-            });
-        }
-
-        function undoLast() {
-            if (lastPacked) {
-                let packed = getPacked().filter(n => n !== lastPacked);
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(packed));
-                lastPacked = null;
-                document.getElementById('undo-btn').style.display = 'none';
-                initApp();
-            }
-        }
-
-        function clearProgress() {
-            if(confirm("Reset all?")) { localStorage.removeItem(STORAGE_KEY); initApp(); }
-        }
-    </script>
+<script>
+  // Apps with an address are links; the rest are marked "soon".
+  for (const app of document.querySelectorAll(".app")) {
+    const href = app.dataset.href;
+    if (href) {
+      app.href = href;
+    } else {
+      app.classList.add("soon");
+      app.setAttribute("aria-disabled", "true");
+      app.title = "Coming soon";
+    }
+  }
+</script>
 </body>
 </html>
